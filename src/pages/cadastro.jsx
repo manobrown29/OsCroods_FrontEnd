@@ -3,7 +3,8 @@ import { Link, useNavigate } from "react-router-dom"
 import "../styles/cadastro.scss"
 import logo from "../assets/logo.png"
 
-const API_URL = "http://10.92.198.14:8080"
+const API_URL = "https://hotcroods.onrender.com"
+
 
 export default function Cadastro() {
     const [form, setForm] = useState({ nome: "", cpf: "", email: "", senha: "" })

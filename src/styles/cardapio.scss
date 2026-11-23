@@ -1,58 +1,260 @@
-@use "./Abstracts//variables.scss" as *;
-
-
-.cardapio-title {
-    p {
-        margin-top: 0;
-    }
-
-    h1 {
-        margin: 0;
-    }
-}
+@use "./Abstracts/variables.scss" as *;
 
 .cardapio-container {
-    display: flex;
-    flex-direction: row;
-    min-height: 100vh;
-    width: 100vw;
-    background-color: $background;
+  display: flex;
+  flex-direction: row;
+  min-height: 100vh;
+  width: 100vw;
+  background-color: $background;
 }
 
 .cardapio-body {
-    width: 80%;
-    padding: 40px;
-    display: flex;
-    flex-direction: column;
+  flex: 1;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
 
-    h1 {
-        margin: 0;
-        font-size: 28px;
-        color: $title-color;
-    }
+.cardapio-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.cardapio-title {
+  h1 {
+    margin: 0;
+    font-size: 28px;
+    color: $title-color;
+  }
+  p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #555;
+  }
+}
+
+.btn-novo,
+.btn-salvar {
+  background: $red;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-novo {
+  padding: 12px 18px;
+  font-size: 13px;
 }
 
 .cardapio-space {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-around;
-    width: 100%;
-    height: 90%;
-    gap: 50px;
+  display: flex;
+  flex-direction: row;
+  gap: 18px;
+  flex: 1;
+  align-items: stretch;
 }
+
 
 .cardapio-produtos {
-    background-color: $white;
-    height: 90%;
-    width: 100%;
-    border-radius: 10px;
-    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.02);
+  flex: 1;
+  background-color: $white;
+  border-radius: 10px;
+  padding: 30px 28px;
+  min-width: 0;
 }
 
+.tabela-linha {
+  display: grid;
+  grid-template-columns: 2fr 1fr 2fr 1fr 1fr;
+  align-items: center;
+  padding: 14px 0;
+  text-align: center;
+
+  .produto-nome {
+    text-align: left;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .produto-preco {
+    font-weight: 700;
+    font-size: 14px;
+  }
+}
+
+.tabela-cabecalho {
+  font-weight: 600;
+  color: #555;
+  font-size: 14px;
+  padding-bottom: 20px;
+
+  span:first-child {
+    text-align: left;
+  }
+}
+
+.estoque {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  strong {
+    font-size: 14px;
+  }
+}
+
+.estoque-barra {
+  flex: 1;
+  height: 5px;
+  background: #e8e8e8;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.estoque-preenchimento {
+  height: 100%;
+  background: $red;
+  border-radius: 99px;
+}
+
+.acoes {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+
+  button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+    padding: 0;
+    display: flex;
+  }
+}
+
+/* ---------- TOGGLE (adaptado do Uiverse) ---------- */
+.toggle {
+  --toggle-size: 16px;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 2.5em;
+  height: 1.4em;
+  background: $red; // desligado
+  border-radius: 99em;
+  position: relative;
+  cursor: pointer;
+  font-size: var(--toggle-size);
+  transition: 0.3s;
+  margin: 0 auto;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0.2em;
+    left: 0.2em;
+    width: 1em;
+    height: 1em;
+    background: #fff;
+    border-radius: 50%;
+    transition: 0.3s;
+  }
+
+  &:checked {
+    background: $blue; // ligado
+  }
+
+  &:checked::before {
+    left: calc(100% - 1em - 0.2em);
+  }
+}
+
+
 .cardapio-editar {
-    background-color: $white;
-    height: 90%;
-    width: 40%;
+  width: 250px;
+  flex-shrink: 0;
+  background-color: $white;
+  border-radius: 10px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    flex: 1;
+  }
+
+  input {
+    border: 1px solid #e5e5e5;
+    background: #f8f8f8;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+.editar-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  h2 {
+    margin: 0;
+    font-size: 15px;
+  }
+  button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 20px;
+    color: #666;
+    display: flex;
+  }
+}
+
+.editar-imagem {
+  height: 110px;
+  background: $red;
+  border-radius: 8px;
+}
+
+
+.editar-linha {
+  display: flex;
+  gap: 10px;
+}
+
+.editar-botoes {
+  margin-top: auto; 
+  display: flex;
+  gap: 10px;
+
+  button {
+    flex: 1;
+    padding: 12px 0;
+    font-size: 13px;
+    font-weight: 600;
     border-radius: 10px;
-    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.02);
+    cursor: pointer;
+  }
+}
+
+.btn-cancelar {
+  background: #fafafa;
+  border: 1px solid #e5e5e5;
+  color: #222;
+}
+
+.btn-salvar {
+  border: none;
 }

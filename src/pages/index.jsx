@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom"
 import "../styles/login.scss"
 import logo from "../assets/logo.png"
 
-const API_URL = "http://10.92.198.14:8080"
+const API_URL = "https://hotcroods.onrender.com"
 
 export default function Login() {
     const [email, setEmail] = useState("")

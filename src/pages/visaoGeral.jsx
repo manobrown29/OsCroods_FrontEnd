@@ -1,64 +1,120 @@
-import { NavLink } from "react-router-dom"
+import { Link } from "react-router-dom"
 import SideBarra from "../components/sideBarra"
-
 import "../styles/visaoGeral.scss"
 
-export default function Router() {
+const pedidos = [
+  { id: "#001", cliente: "João Pedro", itens: "Mousse de Limão, coxinha de frango", total: 14 },
+  { id: "#002", cliente: "Lucas", itens: "Coca-Cola", total: 5 },
+  { id: "#003", cliente: "Leonardo", itens: "Esfirra de carne, Coca-Cola", total: 15 },
+  { id: "#004", cliente: "Fabricio", itens: "Pepsi", total: 8 },
+]
 
-    return (
-        <div className="layout-container">
-            
-            <SideBarra/>
+const vendasPorHora = [
+  { hora: "7h", valor: 30 },
+  { hora: "8h", valor: 55 },
+  { hora: "9h", valor: 100 },
+  { hora: "10h", valor: 60 },
+  { hora: "11h", valor: 40 },
+  { hora: "12h", valor: 72 },
+]
 
-            <div className="corpo">
-                <h1>Visão geral</h1>
+const alertas = [
+  { nome: "Coxinha", qtd: "8 un." },
+  { nome: "Suco de laranja", qtd: "5 un." },
+  { nome: "Leite", qtd: "2 L" },
+]
 
-                {/* CONTAINER PRINCIPAL DO DASHBOARD */}
-                <div className="dashboard-layout">
-                    
-                    {/* LADO ESQUERDO (70% do espaço) */}
-                    <div className="coluna-esquerda">
-                        
-                        {/* 3 Cards Superiores */}
-                        <div className="dashboard-cards-esquerdo">
-                            <div className="card">
-                                <p>Vendas de Hoje</p>
-                                <h2>R$ 2.154,36</h2>
-                            </div>
-                            <div className="card">
-                                <p>Pedidos</p>
-                                <h2>142</h2>
-                            </div>
-                            <div className="card">
-                                <p>Ticket Médio</p>
-                                <h2>R$ 14,80</h2>
-                            </div>
-                        </div>
+const moeda = (v) =>
+  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
 
-                        {/* Tabela de Pedidos */}
-                        <div className="pedidos-andamento">
-                            <h3>Pedidos em andamento</h3>
-                        </div>
+export default function VisaoGeral() {
+  const maiorValor = Math.max(...vendasPorHora.map((v) => v.valor))
 
-                    </div>
+  return (
+    <section className="geral-container">
+      <SideBarra />
 
-                    {/* LADO DIREITO (30% do espaço) */}
-                    <div className="coluna-direita">
-                        
-                        {/* Card "Na Fila" (agora alinhado com a direita) */}
-                        <div className="card destaque">
-                            <p>Na fila</p>
-                            <h2>4</h2>
-                        </div>
+      <div className="geral-body">
+        <h1 className="geral-titulo">Visão geral</h1>
+        <div className="geral-resumo">
+          <div className="geral-card-resumo">
+            <span>Vendas de Hoje</span>
+            <strong>R$ 2.154,36</strong>
+          </div>
+          <div className="geral-card-resumo">
+            <span>Pedidos</span>
+            <strong>142</strong>
+          </div>
+          <div className="geral-card-resumo">
+            <span>Ticket Médio</span>
+            <strong>R$ 14,80</strong>
+          </div>
+          <div className="geral-card-resumo fila">
+            <span>Na fila</span>
+            <strong>4</strong>
+          </div>
+        </div>
 
-                        {/* Alertas Laterais */}
-                        <div className="vendas-hora">Vendas por hora</div>
-                        <div className="alertas-estoque">Alertas de estoque</div>
-                        
-                    </div>
+        <div className="geral-conteudo">
+          <div className="geral-card geral-pedidos">
+            <h2>Pedidos em andamento</h2>
 
-                </div>
+            <div className="pedidos-linha pedidos-cabecalho">
+              <span>ID do pedido</span>
+              <span>Cliente</span>
+              <span>Itens</span>
+              <span>Total</span>
             </div>
-        </div> 
-    )
+
+            {pedidos.map((p) => (
+              <div className="pedidos-linha" key={p.id}>
+                <span>{p.id}</span>
+                <span>{p.cliente}</span>
+                <span className="pedido-itens">{p.itens}</span>
+                <span>{moeda(p.total)}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* COLUNA DIREITA */}
+          <div className="geral-coluna">
+            <div className="geral-card geral-vendas">
+              <h2>Vendas por hora</h2>
+
+              <div className="grafico">
+                {vendasPorHora.map((v) => (
+                  <div className="grafico-coluna" key={v.hora}>
+                    <div className="grafico-area">
+                      <div
+                        className={`grafico-barra ${v.valor === maiorValor ? "destaque" : ""}`}
+                        style={{ height: `${(v.valor / maiorValor) * 100}%` }}
+                      />
+                    </div>
+                    <span>{v.hora}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="geral-card geral-alertas">
+              <h2>Alertas de estoque</h2>
+
+              <ul>
+                {alertas.map((a) => (
+                  <li key={a.nome}>
+                    <span>{a.nome}</span>
+                    <span className="badge">{a.qtd}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Link to="/cardapio" className="btn-estoque">
+                Ver estoque completo
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
 }

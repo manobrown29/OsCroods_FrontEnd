@@ -1,97 +1,203 @@
 @use "./Abstracts/variables.scss" as *;
 
-.layout-container {
-    display: flex;
-    flex-direction: row;
-    min-height: 100vh;
-    width: 100vw;
-    background-color: $background;
+.geral-container {
+  display: flex;
+  flex-direction: row;
+  min-height: 100vh;
+  width: 100vw;
+  background-color: $background;
 }
 
-.corpo {
-    width: 80%;
-    padding: 40px;
+.geral-body {
+  flex: 1;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+
+.geral-titulo {
+  margin: 0;
+  font-size: 28px;
+  color: $title-color;
+}
+
+.geral-resumo {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+}
+
+.geral-card-resumo {
+  background: $white;
+  border-radius: 14px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  span {
+    font-size: 12px;
+    font-weight: 600;
+    color: #555;
+  }
+
+  strong {
+    font-size: 22px;
+    color: #1d1d1f;
+  }
+
+  &.fila span {
+    color: $red;
+  }
+}
+
+.geral-conteudo {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 22px;
+  flex: 1;
+}
+
+.geral-card {
+  background: $white;
+  border-radius: 14px;
+  padding: 24px;
+
+  h2 {
+    margin: 0 0 20px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1d1d1f;
+  }
+}
+
+.geral-coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+
+.pedidos-linha {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 2.5fr 1fr;
+  align-items: center;
+  padding: 12px 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+
+  span:first-child {
+    text-align: left;
+  }
+}
+
+.pedidos-cabecalho {
+  color: #555;
+  font-size: 14px;
+  padding-bottom: 16px;
+}
+
+.pedido-itens {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 12px;
+}
+
+
+.geral-vendas {
+  h2 {
+    margin-bottom: 14px;
+  }
+}
+
+.grafico {
+  display: flex;
+  gap: 10px;
+  height: 140px;
+  align-items: stretch;
+}
+
+.grafico-coluna {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  span {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: #666;
+  }
+}
+
+.grafico-area {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+}
+
+.grafico-barra {
+  width: 100%;
+  background: $rosa;
+  border-radius: 6px 6px 3px 3px;
+
+  &.destaque {
+    background: $red;
+  }
+}
+
+.geral-alertas {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+
+  h2 {
+    margin-bottom: 14px;
+    font-size: 15px;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0 0 20px;
+    padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 30px; 
+    gap: 14px;
+  }
 
-    h1 {
-        margin: 0;
-        font-size: 28px;
-        color: $title-color;
-    }
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: #222;
+  }
+}
 
-    .card, .pedidos-andamento, .vendas-hora, .alertas-estoque {
-        background-color: $white; 
-        border-radius: 12px;
-        padding: 20px;
-    }
+.badge {
+  background: $rosa-badge;
+  color: #c0171b;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 99px;
+}
 
-    .dashboard-layout {
-        display: flex;
-        gap: 20px;
-        width: 100%;
-        .coluna-esquerda {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            width: calc(70% - 10px); 
-
-            .dashboard-cards-esquerdo {
-                display: flex;
-                gap: 20px;
-                width: 100%;
-
-                .card {
-                    flex: 1;
-                    
-                    p {
-                        margin: 0;
-                        font-size: 14px;
-                        color: #555;
-                        font-weight: 600;
-                    }
-
-                    h2 {
-                        margin: 10px 0 0 0;
-                        font-size: 24px;
-                    }
-                }
-            }
-
-            .pedidos-andamento {
-                height: 570px;
-            }
-        }
-
-        .coluna-direita {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            width: calc(30% - 10px); 
-
-            .card.destaque {
-                p {
-                    margin: 0;
-                    font-size: 14px;
-                    color: $red;
-                    font-weight: 600;
-                }
-
-                h2 {
-                    margin: 10px 0 0 0;
-                    font-size: 24px;
-                }
-            }
-
-            .vendas-hora {
-                min-height: 200px;
-            }
-
-            .alertas-estoque {
-                height: 350px;
-                flex-grow: 1; 
-            }
-        }
-    }
+.btn-estoque {
+  display: block;
+  text-align: center;
+  padding: 12px 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: $blue;
+  background: #f8f8f8;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  text-decoration: none;
+  cursor: pointer;
 }
