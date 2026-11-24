@@ -1,73 +1,148 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { MdEdit, MdDelete, MdClose } from "react-icons/md"
 import SideBarra from "../components/sideBarra"
 import "../styles/cardapio.scss"
 
-const produtosIniciais = [
-  { id: 1, nome: "Coxinha de Frango", preco: 8, estoque: 6, disponivel: true },
-  { id: 2, nome: "Risole de Queijo", preco: 7, estoque: 2, disponivel: false },
-  { id: 3, nome: "Pão de Queijo", preco: 4, estoque: 9, disponivel: true },
-  { id: 4, nome: "Mousse de Limão", preco: 8, estoque: 9, disponivel: true },
-  { id: 5, nome: "Enroladinho Salsicha", preco: 8, estoque: 5, disponivel: true },
-  { id: 6, nome: "Coca-Cola", preco: 5, estoque: 9, disponivel: true },
-  { id: 7, nome: "Pepsi", preco: 5, estoque: 7, disponivel: true },
-]
+const API_URL = "https://hotcroods.onrender.com"
 
-const produtoVazio = { id: null, nome: "", preco: "", estoque: "", disponivel: true }
+const produtoVazio = {
+  id: null,
+  nome: "",
+  valor: "",
+  quantidade: "",
+  categoriaProduto: "SALGADO",
+  url: "",
+  disponivel: true,
+}
 
-const ESTOQUE_MAX = 10
+const ESTOQUE_MAX = 100
 
 const formatarPreco = (v) =>
-  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
+  Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
+
+// monta o corpo no formato do ProdutoRequestDTO
+const paraRequest = (p) => ({
+  nome: p.nome,
+  valor: Number(p.valor),
+  quantidade: Number(p.quantidade),
+  categoriaProduto: p.categoriaProduto,
+  url: p.url,
+  disponivel: p.disponivel,
+})
 
 export default function Cardapio() {
-  const [produtos, setProdutos] = useState(produtosIniciais)
-  const [modo, setModo] = useState("editar") 
-  const [form, setForm] = useState(produtosIniciais[2])
+  const [produtos, setProdutos] = useState([])
+  const [modo, setModo] = useState(null)
+  const [form, setForm] = useState(produtoVazio)
+  const [carregando, setCarregando] = useState(true)
+  const [erro, setErro] = useState("")
+  const [errosCampos, setErrosCampos] = useState({})
+  const [imagemErro, setImagemErro] = useState(false)
+
+  // GET /produto: carrega a lista ao abrir a página
+  async function carregarProdutos() {
+    setCarregando(true)
+    setErro("")
+    try {
+      const resposta = await fetch(`${API_URL}/produto`)
+      const dados = await resposta.json()
+      setProdutos(dados)
+    } catch {
+      setErro("Não foi possível carregar os produtos")
+    } finally {
+      setCarregando(false)
+    }
+  }
+
+  useEffect(() => {
+    carregarProdutos()
+  }, [])
 
   const abrirEdicao = (produto) => {
     setModo("editar")
-    setForm(produto)
+    setForm({ ...produto, url: produto.url || "" })
+    setErrosCampos({})
+    setImagemErro(false)
   }
 
   const abrirNovo = () => {
     setModo("novo")
     setForm(produtoVazio)
+    setErrosCampos({})
+    setImagemErro(false)
   }
 
   const fecharPainel = () => {
     setModo(null)
     setForm(produtoVazio)
+    setErrosCampos({})
+    setImagemErro(false)
   }
 
-  const toggleDisponivel = (id) =>
-    setProdutos((lista) =>
-      lista.map((p) => (p.id === id ? { ...p, disponivel: !p.disponivel } : p))
-    )
-
-  const excluir = (id) => {
-    setProdutos((lista) => lista.filter((p) => p.id !== id))
-    if (modo === "editar" && form.id === id) fecharPainel()
+  // PUT /produto/{id}: só inverte o "disponivel" e manda o produto inteiro
+  async function toggleDisponivel(produto) {
+    const atualizado = { ...produto, disponivel: !produto.disponivel }
+    try {
+      const resposta = await fetch(`${API_URL}/produto/${produto.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(paraRequest(atualizado)),
+      })
+      if (resposta.ok) {
+        const salvo = await resposta.json()
+        setProdutos((lista) => lista.map((p) => (p.id === salvo.id ? salvo : p)))
+      } else {
+        setErro("Não foi possível atualizar a disponibilidade")
+      }
+    } catch {
+      setErro("Não foi possível conectar ao servidor")
+    }
   }
 
-  const salvar = () => {
-    if (!form.nome.trim()) return 
-
-    const produto = {
-      ...form,
-      preco: Number(form.preco) || 0,
-      estoque: Number(form.estoque) || 0,
+  // DELETE /produto/{id}
+  async function excluir(id) {
+    if (!confirm("Deseja excluir este produto?")) return
+    try {
+      const resposta = await fetch(`${API_URL}/produto/${id}`, { method: "DELETE" })
+      if (resposta.ok) {
+        setProdutos((lista) => lista.filter((p) => p.id !== id))
+        if (modo === "editar" && form.id === id) fecharPainel()
+      } else {
+        setErro("Não foi possível excluir o produto")
+      }
+    } catch {
+      setErro("Não foi possível conectar ao servidor")
     }
+  }
 
-    if (modo === "novo") {
-      setProdutos((lista) => [...lista, { ...produto, id: Date.now() }])
-    } else {
-      setProdutos((lista) =>
-        lista.map((p) => (p.id === produto.id ? produto : p))
-      )
+  // POST /produto (novo) ou PUT /produto/{id} (editar)
+  async function salvar() {
+    setErrosCampos({})
+    setErro("")
+    const novo = modo === "novo"
+    const url = novo ? `${API_URL}/produto` : `${API_URL}/produto/${form.id}`
+
+    try {
+      const resposta = await fetch(url, {
+        method: novo ? "POST" : "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(paraRequest(form)),
+      })
+      const dados = await resposta.json()
+
+      if (resposta.ok) {
+        setProdutos((lista) =>
+          novo ? [...lista, dados] : lista.map((p) => (p.id === dados.id ? dados : p))
+        )
+        fecharPainel()
+      } else if (resposta.status === 400) {
+        setErrosCampos(dados)
+      } else {
+        setErro(dados.erro || "Não foi possível salvar o produto")
+      }
+    } catch {
+      setErro("Não foi possível conectar ao servidor")
     }
-
-    fecharPainel()
   }
 
   return (
@@ -87,6 +162,8 @@ export default function Cardapio() {
           </button>
         </div>
 
+        {erro && <p className="erro">{erro}</p>}
+
         <div className="cardapio-space">
           {/* TABELA */}
           <div className="cardapio-produtos">
@@ -98,28 +175,33 @@ export default function Cardapio() {
               <span>Ações</span>
             </div>
 
+            {carregando && <p className="tabela-aviso">Carregando produtos...</p>}
+            {!carregando && produtos.length === 0 && (
+              <p className="tabela-aviso">Nenhum produto cadastrado.</p>
+            )}
+
             {produtos.map((p) => (
               <div className="tabela-linha" key={p.id}>
                 <span className="produto-nome">{p.nome}</span>
-                <span className="produto-preco">{formatarPreco(p.preco)}</span>
+                <span className="produto-preco">{formatarPreco(p.valor)}</span>
 
                 <div className="estoque">
                   <div className="estoque-barra">
                     <div
                       className="estoque-preenchimento"
                       style={{
-                        width: `${Math.min((p.estoque / ESTOQUE_MAX) * 100, 100)}%`,
+                        width: `${Math.min((p.quantidade / ESTOQUE_MAX) * 100, 100)}%`,
                       }}
                     />
                   </div>
-                  <strong>{String(p.estoque).padStart(2, "0")}</strong>
+                  <strong>{String(p.quantidade).padStart(2, "0")}</strong>
                 </div>
 
                 <input
                   type="checkbox"
                   className="toggle"
-                  checked={p.disponivel}
-                  onChange={() => toggleDisponivel(p.id)}
+                  checked={!!p.disponivel}
+                  onChange={() => toggleDisponivel(p)}
                 />
 
                 <div className="acoes">
@@ -144,7 +226,17 @@ export default function Cardapio() {
                   </button>
                 </div>
 
-                <div className="editar-imagem" />
+                <div className="editar-imagem">
+                  {form.url && !imagemErro ? (
+                    <img
+                      src={form.url}
+                      alt={form.nome || "Imagem do produto"}
+                      onError={() => setImagemErro(true)}
+                    />
+                  ) : (
+                    <span>{form.url ? "Imagem não encontrada" : "Sem imagem"}</span>
+                  )}
+                </div>
 
                 <label>
                   Nome
@@ -153,6 +245,7 @@ export default function Cardapio() {
                     placeholder={modo === "novo" ? "Nome do produto" : ""}
                     onChange={(e) => setForm({ ...form, nome: e.target.value })}
                   />
+                  {errosCampos.nome && <span className="erro">{errosCampos.nome}</span>}
                 </label>
 
                 <div className="editar-linha">
@@ -161,25 +254,52 @@ export default function Cardapio() {
                     <input
                       type="number"
                       step="0.01"
-                      value={form.preco}
+                      value={form.valor}
                       placeholder="0,00"
-                      onChange={(e) =>
-                        setForm({ ...form, preco: e.target.value })
-                      }
+                      onChange={(e) => setForm({ ...form, valor: e.target.value })}
                     />
+                    {errosCampos.valor && <span className="erro">{errosCampos.valor}</span>}
                   </label>
                   <label>
                     Estoque
                     <input
                       type="number"
-                      value={form.estoque}
+                      value={form.quantidade}
                       placeholder="0"
-                      onChange={(e) =>
-                        setForm({ ...form, estoque: e.target.value })
-                      }
+                      onChange={(e) => setForm({ ...form, quantidade: e.target.value })}
                     />
+                    {errosCampos.quantidade && (
+                      <span className="erro">{errosCampos.quantidade}</span>
+                    )}
                   </label>
                 </div>
+
+                <label>
+                  Categoria
+                  <select
+                    value={form.categoriaProduto}
+                    onChange={(e) => setForm({ ...form, categoriaProduto: e.target.value })}
+                  >
+                    <option value="SALGADO">Salgado</option>
+                    <option value="DOCE">Doce</option>
+                    <option value="BEBIDA">Bebida</option>
+                  </select>
+                  {errosCampos.categoriaProduto && (
+                    <span className="erro">{errosCampos.categoriaProduto}</span>
+                  )}
+                </label>
+
+                <label>
+                  URL da imagem
+                  <input
+                    value={form.url}
+                    placeholder="https://..."
+                    onChange={(e) => {
+                      setForm({ ...form, url: e.target.value })
+                      setImagemErro(false)
+                    }}
+                  />
+                </label>
 
                 <div className="editar-botoes">
                   <button className="btn-cancelar" onClick={fecharPainel}>

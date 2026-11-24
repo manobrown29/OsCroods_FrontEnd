@@ -1,6 +1,10 @@
+import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import SideBarra from "../components/sideBarra"
 import "../styles/visaoGeral.scss"
+
+const API_URL = "https://hotcroods.onrender.com"
+const ESTOQUE_MINIMO = 5
 
 const pedidos = [
   { id: "#001", cliente: "João Pedro", itens: "Mousse de Limão, coxinha de frango", total: 14 },
@@ -18,17 +22,37 @@ const vendasPorHora = [
   { hora: "12h", valor: 72 },
 ]
 
-const alertas = [
-  { nome: "Coxinha", qtd: "8 un." },
-  { nome: "Suco de laranja", qtd: "5 un." },
-  { nome: "Leite", qtd: "2 L" },
-]
-
 const moeda = (v) =>
   v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
 
 export default function VisaoGeral() {
   const maiorValor = Math.max(...vendasPorHora.map((v) => v.valor))
+
+  const [alertas, setAlertas] = useState([])
+  const [carregandoAlertas, setCarregandoAlertas] = useState(true)
+  const [erroAlertas, setErroAlertas] = useState("")
+
+  // GET /produto: pega só os produtos com estoque <= 5
+  useEffect(() => {
+    async function carregarAlertas() {
+      try {
+        const resposta = await fetch(`${API_URL}/produto`)
+        const produtos = await resposta.json()
+
+        const baixos = produtos
+          .filter((p) => Number(p.quantidade) <= ESTOQUE_MINIMO)
+          .sort((a, b) => a.quantidade - b.quantidade)
+
+        setAlertas(baixos)
+      } catch {
+        setErroAlertas("Não foi possível carregar o estoque")
+      } finally {
+        setCarregandoAlertas(false)
+      }
+    }
+
+    carregarAlertas()
+  }, [])
 
   return (
     <section className="geral-container">
@@ -99,11 +123,17 @@ export default function VisaoGeral() {
             <div className="geral-card geral-alertas">
               <h2>Alertas de estoque</h2>
 
+              {carregandoAlertas && <p className="tabela-aviso">Carregando...</p>}
+              {erroAlertas && <p className="erro">{erroAlertas}</p>}
+              {!carregandoAlertas && !erroAlertas && alertas.length === 0 && (
+                <p className="tabela-aviso">Nenhum produto com estoque baixo.</p>
+              )}
+
               <ul>
                 {alertas.map((a) => (
-                  <li key={a.nome}>
+                  <li key={a.id}>
                     <span>{a.nome}</span>
-                    <span className="badge">{a.qtd}</span>
+                    <span className="badge">{a.quantidade} un.</span>
                   </li>
                 ))}
               </ul>
