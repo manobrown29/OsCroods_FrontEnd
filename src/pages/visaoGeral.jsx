@@ -59,6 +59,7 @@ function montarPedidos(pedidos, produtos, usuarios) {
       itens: itens
         .map((i) => (Number(i.quantidade) > 1 ? `${i.quantidade}x ${i.nome}` : i.nome))
         .join(", "),
+      quantidade: itens.reduce((soma, i) => soma + Number(i.quantidade), 0),
       total: itens.reduce(
         (soma, i) => soma + (precoPorNome.get(i.nome) ?? 0) * Number(i.quantidade),
         0
@@ -177,6 +178,7 @@ export default function VisaoGeral() {
               <span>ID do pedido</span>
               <span>Cliente</span>
               <span>Itens</span>
+              <span>Quantidade</span>
               <span>Total</span>
             </div>
 
@@ -192,6 +194,7 @@ export default function VisaoGeral() {
                 <span className="pedido-itens" title={p.itens}>
                   {p.itens}
                 </span>
+                <span>{p.quantidade}</span>
                 <span>{moeda(p.total)}</span>
               </div>
             ))}
