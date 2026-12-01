@@ -20,6 +20,9 @@ const ESTOQUE_MAX = 100
 const formatarPreco = (v) =>
   Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
 
+// produto sem estoque nunca pode ficar disponível
+const semEstoque = (p) => Number(p.quantidade) <= 0
+
 // monta o corpo no formato do ProdutoRequestDTO
 const paraRequest = (p) => ({
   nome: p.nome,
@@ -27,7 +30,7 @@ const paraRequest = (p) => ({
   quantidade: Number(p.quantidade),
   categoriaProduto: p.categoriaProduto,
   url: p.url,
-  disponivel: p.disponivel,
+  disponivel: semEstoque(p) ? false : p.disponivel,
 })
 
 export default function Cardapio() {
@@ -62,7 +65,7 @@ export default function Cardapio() {
     setModo("editar")
     setForm({ ...produto, url: produto.url || "" })
     setErrosCampos({})
-    setImagemErro(false)
+    setImagemErro(false)  
   }
 
   const abrirNovo = () => {
@@ -81,6 +84,7 @@ export default function Cardapio() {
 
   // PUT /produto/{id}: só inverte o "disponivel" e manda o produto inteiro
   async function toggleDisponivel(produto) {
+    if (semEstoque(produto)) return
     const atualizado = { ...produto, disponivel: !produto.disponivel }
     try {
       const resposta = await fetch(`${API_URL}/produto/${produto.id}`, {
@@ -154,7 +158,7 @@ export default function Cardapio() {
             <h1>Cardápio</h1>
             <p>
               {produtos.length} produtos ·{" "}
-              {produtos.filter((p) => p.disponivel).length} disponíveis
+              {produtos.filter((p) => p.disponivel && !semEstoque(p)).length} disponíveis
             </p>
           </div>
           <button className="btn-novo" onClick={abrirNovo}>
@@ -200,7 +204,9 @@ export default function Cardapio() {
                 <input
                   type="checkbox"
                   className="toggle"
-                  checked={!!p.disponivel}
+                  checked={!!p.disponivel && !semEstoque(p)}
+                  disabled={semEstoque(p)}
+                  title={semEstoque(p) ? "Sem estoque" : ""}
                   onChange={() => toggleDisponivel(p)}
                 />
 
