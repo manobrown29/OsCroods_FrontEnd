@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
+import { MdKeyboardArrowDown } from "react-icons/md"
 import SideBarra from "../components/sideBarra"
 import "../styles/visaoGeral.scss"
 
@@ -57,6 +58,11 @@ function montarPedidos(pedidos, produtos, usuarios) {
       id: p.id,
       cliente: nomePorId.get(usuarioId) ?? `Usuário ${usuarioId}`,
       itens: itens.map((i) => i.nome).join(", "),
+      detalhes: itens.map((i) => ({
+        nome: i.nome,
+        quantidade: Number(i.quantidade),
+        subtotal: (precoPorNome.get(i.nome) ?? 0) * Number(i.quantidade),
+      })),
       quantidade: itens.reduce((soma, i) => soma + Number(i.quantidade), 0),
       total: itens.reduce(
         (soma, i) => soma + (precoPorNome.get(i.nome) ?? 0) * Number(i.quantidade),
@@ -91,6 +97,12 @@ export default function VisaoGeral() {
   const [pedidos, setPedidos] = useState([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState("")
+  const [abertos, setAbertos] = useState([])
+
+  const alternarPedido = (id) =>
+    setAbertos((lista) =>
+      lista.includes(id) ? lista.filter((item) => item !== id) : [...lista, id]
+    )
 
   useEffect(() => {
     let ativo = true
@@ -185,17 +197,50 @@ export default function VisaoGeral() {
               <p className="tabela-aviso">Nenhum pedido em andamento.</p>
             )}
 
-            {emAndamento.map((p) => (
-              <div className="pedidos-linha" key={p.id}>
-                <span>{formatarId(p.id)}</span>
-                <span>{p.cliente}</span>
-                <span className="pedido-itens" title={p.itens}>
-                  {p.itens}
-                </span>
-                <span>{p.quantidade}</span>
-                <span>{moeda(p.total)}</span>
-              </div>
-            ))}
+            {emAndamento.map((p) => {
+              const variosItens = p.detalhes.length > 1
+              const aberto = abertos.includes(p.id)
+
+              return (
+                <div key={p.id}>
+                  <div
+                    className={`pedidos-linha ${variosItens ? "expansivel" : ""} ${aberto ? "aberto" : ""}`}
+                    onClick={variosItens ? () => alternarPedido(p.id) : undefined}
+                  >
+                    <span>{formatarId(p.id)}</span>
+                    <span>{p.cliente}</span>
+                    {variosItens ? (
+                      <span className="pedido-itens pedido-dropdown">
+                        {p.detalhes.length} itens
+                        <MdKeyboardArrowDown className="seta" />
+                      </span>
+                    ) : (
+                      <span className="pedido-itens" title={p.itens}>
+                        {p.itens}
+                      </span>
+                    )}
+                    <span>{p.quantidade}</span>
+                    <span>{moeda(p.total)}</span>
+                  </div>
+
+                  {variosItens && aberto && (
+                    <div className="pedido-detalhes">
+                      {p.detalhes.map((item) => (
+                        <div className="pedidos-linha pedido-subitem" key={item.nome}>
+                          <span />
+                          <span />
+                          <span className="pedido-itens" title={item.nome}>
+                            {item.nome}
+                          </span>
+                          <span>{item.quantidade}</span>
+                          <span>{moeda(item.subtotal)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
           </div>
 
           <div className="geral-coluna">

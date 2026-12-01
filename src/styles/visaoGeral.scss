@@ -3,8 +3,9 @@
 .geral-container {
   display: flex;
   flex-direction: row;
-  min-height: 100vh;
-  width: 100vw;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
   background-color: $background;
 }
 
@@ -15,6 +16,7 @@
   flex-direction: column;
   gap: 28px;
   min-width: 0;
+  min-height: 0;
 }
 
 .geral-titulo {
@@ -56,8 +58,10 @@
 .geral-conteudo {
   display: grid;
   grid-template-columns: 1fr 340px;
+  grid-template-rows: minmax(0, 1fr);
   gap: 22px;
   flex: 1;
+  min-height: 0;
 }
 
 .geral-card {
@@ -77,6 +81,14 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-height: 0;
+}
+
+.geral-pedidos,
+.geral-alertas ul {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #d6d6d6 transparent;
 }
 
 
@@ -98,6 +110,10 @@
   color: #555;
   font-size: 14px;
   padding-bottom: 16px;
+  position: sticky;
+  top: -24px;
+  background: $white;
+  z-index: 1;
 }
 
 .pedido-itens {
@@ -105,6 +121,45 @@
   overflow: hidden;
   text-overflow: ellipsis;
   padding: 0 12px;
+}
+
+.pedidos-linha.expansivel {
+  cursor: pointer;
+  border-radius: 8px;
+
+  &:hover {
+    background: #f7f7f7;
+  }
+}
+
+.pedido-dropdown {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: $blue;
+
+  .seta {
+    font-size: 18px;
+    transition: transform 0.2s;
+  }
+}
+
+.pedidos-linha.aberto .seta {
+  transform: rotate(180deg);
+}
+
+.pedido-detalhes {
+  background: #fafafa;
+  border-radius: 8px;
+  margin-bottom: 6px;
+}
+
+.pedido-subitem {
+  padding: 8px 0;
+  font-weight: 500;
+  font-size: 12px;
+  color: #444;
 }
 
 
@@ -155,6 +210,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
+  min-height: 0;
 
   h2 {
     margin-bottom: 14px;
@@ -164,10 +220,13 @@
   ul {
     list-style: none;
     margin: 0 0 20px;
-    padding: 0;
+    padding: 0 6px 0 0;
     display: flex;
     flex-direction: column;
     gap: 14px;
+    flex: none;
+    max-height: 191px;
+    overflow-y: auto;
   }
 
   li {
@@ -200,4 +259,5 @@
   border-radius: 10px;
   text-decoration: none;
   cursor: pointer;
+  flex-shrink: 0;
 }
