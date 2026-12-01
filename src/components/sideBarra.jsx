@@ -1,4 +1,4 @@
-import { Link, NavLink } from "react-router-dom"
+import { NavLink } from "react-router-dom"
 import Nav from "./Nav"
 import "../styles/sideBar.scss"
 import sair from "../assets/sair.png"
@@ -16,7 +16,12 @@ export default function sideBarra() {
             </div>
             <Nav/>
             <div className="sair">
-                <NavLink to="/" className="sair">
+                <NavLink
+                    to="/"
+                    replace
+                    className="sair"
+                    onClick={() => localStorage.removeItem("usuario")}
+                >
                     <img src={sair} alt="" />
                     <h1>Sair</h1>
                 </NavLink>

@@ -28,7 +28,7 @@ export default function Login() {
 
             if (resposta.ok) {
                 localStorage.setItem("usuario", JSON.stringify(dados))
-                navigate("/visaoGeral")  
+                navigate("/visaoGeral", { replace: true })
             } else if (resposta.status === 401) {
                 setErro(dados.erro)
             } else if (resposta.status === 400) {
@@ -93,4 +93,3 @@ export default function Login() {
         </div>
     )
 }
-
