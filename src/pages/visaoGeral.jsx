@@ -6,33 +6,37 @@ import "../styles/visaoGeral.scss"
 const API_URL = "https://hotcroods.onrender.com"
 const ESTOQUE_MINIMO = 5
 const ATUALIZAR_A_CADA = 30000
+const HORA_ABERTURA = 7
+const MAX_BARRAS = 8
 const STATUS_FINALIZADOS = ["ENTREGUE", "FINALIZADO", "CANCELADO"]
-
-const DIAS = ["DOMINGO", "SEGUNDA", "TERCA", "QUARTA", "QUINTA", "SEXTA", "SABADO"]
-const DIAS_EN = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"]
-const ROTULOS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"]
-const ORDEM_SEMANA = [1, 2, 3, 4, 5, 6, 0]
 
 const moeda = (v) =>
   Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
 
 const formatarId = (id) => `#${String(id).padStart(3, "0")}`
 
-function lerDia(valor) {
-  if (typeof valor === "number") return valor % 7
+function lerData(valor) {
+  let partes
+  if (Array.isArray(valor)) {
+    partes = valor
+  } else if (typeof valor === "string") {
+    const [data, hora = ""] = valor.split("T")
+    partes = [...data.split("-"), ...hora.slice(0, 8).split(":").filter(Boolean)].map(Number)
+  } else {
+    return null
+  }
 
-  if (typeof valor !== "string" || !valor.trim()) return null
-  if (/^\d+$/.test(valor.trim())) return Number(valor) % 7
+  const [ano, mes, dia, h = 0, m = 0, s = 0] = partes
+  return new Date(ano, mes - 1, dia, h, m, s)
+}
 
-  const nome = valor
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toUpperCase()
-    .trim()
-    .split(/[-_ ]/)[0]
-
-  const indice = DIAS.indexOf(nome) !== -1 ? DIAS.indexOf(nome) : DIAS_EN.indexOf(nome)
-  return indice !== -1 ? indice : null
+const ehHoje = (data) => {
+  const hoje = new Date()
+  return (
+    data.getFullYear() === hoje.getFullYear() &&
+    data.getMonth() === hoje.getMonth() &&
+    data.getDate() === hoje.getDate()
+  )
 }
 
 async function buscar(caminho) {
@@ -59,20 +63,28 @@ function montarPedidos(pedidos, produtos, usuarios) {
         (soma, i) => soma + (precoPorNome.get(i.nome) ?? 0) * Number(i.quantidade),
         0
       ),
-      dia: lerDia(p.dia),
+      data: lerData(p.dataPedido),
       status: p.status ?? null,
     }
   })
 }
 
-function agruparPorDia(pedidos) {
+function agruparPorHora(pedidos) {
   const totais = {}
   pedidos.forEach((p) => {
-    if (p.dia === null) return
-    totais[p.dia] = (totais[p.dia] ?? 0) + p.total
+    const hora = p.data.getHours()
+    totais[hora] = (totais[hora] ?? 0) + p.total
   })
 
-  return ORDEM_SEMANA.map((d) => ({ dia: d, rotulo: ROTULOS[d], valor: totais[d] ?? 0 }))
+  const horasComVenda = Object.keys(totais).map(Number)
+  const inicio = Math.min(HORA_ABERTURA, ...horasComVenda)
+  const fim = Math.max(inicio + 5, new Date().getHours(), ...horasComVenda)
+
+  const barras = []
+  for (let h = inicio; h <= fim; h++) {
+    barras.push({ hora: `${h}h`, valor: totais[h] ?? 0 })
+  }
+  return barras.slice(-MAX_BARRAS)
 }
 
 export default function VisaoGeral() {
@@ -110,9 +122,7 @@ export default function VisaoGeral() {
     }
   }, [])
 
-  const hoje = new Date().getDay()
-  const temDia = pedidos.some((p) => p.dia !== null)
-  const pedidosHoje = temDia ? pedidos.filter((p) => p.dia === hoje) : pedidos
+  const pedidosHoje = pedidos.filter((p) => p.data && ehHoje(p.data))
 
   const vendasHoje = pedidosHoje.reduce((soma, p) => soma + p.total, 0)
   const qtdPedidos = pedidosHoje.length
@@ -122,8 +132,8 @@ export default function VisaoGeral() {
     .filter((p) => !STATUS_FINALIZADOS.includes(p.status))
     .sort((a, b) => a.id - b.id)
 
-  const vendasPorDia = temDia ? agruparPorDia(pedidos) : []
-  const maiorValor = Math.max(1, ...vendasPorDia.map((v) => v.valor))
+  const vendasPorHora = agruparPorHora(pedidosHoje)
+  const maiorValor = Math.max(1, ...vendasPorHora.map((v) => v.valor))
 
   const alertas = produtos
     .filter((p) => Number(p.quantidade) <= ESTOQUE_MINIMO)
@@ -142,7 +152,7 @@ export default function VisaoGeral() {
 
         <div className="geral-resumo">
           <div className="geral-card-resumo">
-            <span>{temDia || carregando ? "Vendas de Hoje" : "Vendas"}</span>
+            <span>Vendas de Hoje</span>
             <strong>{valorCard(moeda(vendasHoje))}</strong>
           </div>
           <div className="geral-card-resumo">
@@ -189,17 +199,14 @@ export default function VisaoGeral() {
 
           <div className="geral-coluna">
             <div className="geral-card geral-vendas">
-              <h2>Vendas por dia</h2>
+              <h2>Vendas por hora</h2>
 
-              {carregando && <p className="tabela-aviso">Carregando...</p>}
-              {!carregando && !temDia && (
-                <p className="tabela-aviso">Os pedidos ainda não têm o dia registrado na API.</p>
-              )}
-
-              {vendasPorDia.length > 0 && (
+              {carregando ? (
+                <p className="tabela-aviso">Carregando...</p>
+              ) : (
                 <div className="grafico">
-                  {vendasPorDia.map((v) => (
-                    <div className="grafico-coluna" key={v.dia} title={moeda(v.valor)}>
+                  {vendasPorHora.map((v) => (
+                    <div className="grafico-coluna" key={v.hora} title={moeda(v.valor)}>
                       <div className="grafico-area">
                         <div
                           className={`grafico-barra ${
@@ -208,7 +215,7 @@ export default function VisaoGeral() {
                           style={{ height: `${(v.valor / maiorValor) * 100}%` }}
                         />
                       </div>
-                      <span>{v.rotulo}</span>
+                      <span>{v.hora}</span>
                     </div>
                   ))}
                 </div>
