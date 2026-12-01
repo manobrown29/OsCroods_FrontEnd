@@ -56,9 +56,7 @@ function montarPedidos(pedidos, produtos, usuarios) {
     return {
       id: p.id,
       cliente: nomePorId.get(usuarioId) ?? `Usuário ${usuarioId}`,
-      itens: itens
-        .map((i) => (Number(i.quantidade) > 1 ? `${i.quantidade}x ${i.nome}` : i.nome))
-        .join(", "),
+      itens: itens.map((i) => i.nome).join(", "),
       quantidade: itens.reduce((soma, i) => soma + Number(i.quantidade), 0),
       total: itens.reduce(
         (soma, i) => soma + (precoPorNome.get(i.nome) ?? 0) * Number(i.quantidade),
