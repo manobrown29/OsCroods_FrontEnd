@@ -200,7 +200,6 @@
     gap: 6px;
     font-size: 11px;
     font-weight: 600;
-    flex: 1;
   }
 
   input {
@@ -301,6 +300,10 @@
 .editar-linha {
   display: flex;
   gap: 10px;
+
+  label {
+    flex: 1;
+  }
 }
 
 .editar-botoes {
@@ -327,4 +330,3 @@
 .btn-salvar {
   border: none;
 }
- 

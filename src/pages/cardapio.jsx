@@ -222,102 +222,100 @@ export default function Cardapio() {
             ))}
           </div>
 
-          <div className="cardapio-editar">
-            {modo && (
-              <>
-                <div className="editar-topo">
-                  <h2>{modo === "novo" ? "Novo produto" : "Editar produto"}</h2>
-                  <button onClick={fecharPainel} aria-label="Fechar">
-                    <MdClose />
-                  </button>
-                </div>
+          {modo && (
+            <div className="cardapio-editar">
+              <div className="editar-topo">
+                <h2>{modo === "novo" ? "Novo produto" : "Editar produto"}</h2>
+                <button onClick={fecharPainel} aria-label="Fechar">
+                  <MdClose />
+                </button>
+              </div>
 
-                <div className="editar-imagem">
-                  {form.url && !imagemErro ? (
-                    <img
-                      src={form.url}
-                      alt={form.nome || "Imagem do produto"}
-                      onError={() => setImagemErro(true)}
-                    />
-                  ) : (
-                    <span>{form.url ? "Imagem não encontrada" : "Sem imagem"}</span>
-                  )}
-                </div>
-
-                <label>
-                  Nome
-                  <input
-                    value={form.nome}
-                    placeholder={modo === "novo" ? "Nome do produto" : ""}
-                    onChange={(e) => setForm({ ...form, nome: e.target.value })}
+              <div className="editar-imagem">
+                {form.url && !imagemErro ? (
+                  <img
+                    src={form.url}
+                    alt={form.nome || "Imagem do produto"}
+                    onError={() => setImagemErro(true)}
                   />
-                  {errosCampos.nome && <span className="erro">{errosCampos.nome}</span>}
-                </label>
+                ) : (
+                  <span>{form.url ? "Imagem não encontrada" : "Sem imagem"}</span>
+                )}
+              </div>
 
-                <div className="editar-linha">
-                  <label>
-                    Preço
-                    <input
-                      type="number"
-                      step="0.01"
-                      value={form.valor}
-                      placeholder="0,00"
-                      onChange={(e) => setForm({ ...form, valor: e.target.value })}
-                    />
-                    {errosCampos.valor && <span className="erro">{errosCampos.valor}</span>}
-                  </label>
-                  <label>
-                    Estoque
-                    <input
-                      type="number"
-                      value={form.quantidade}
-                      placeholder="0"
-                      onChange={(e) => setForm({ ...form, quantidade: e.target.value })}
-                    />
-                    {errosCampos.quantidade && (
-                      <span className="erro">{errosCampos.quantidade}</span>
-                    )}
-                  </label>
-                </div>
+              <label>
+                Nome
+                <input
+                  value={form.nome}
+                  placeholder={modo === "novo" ? "Nome do produto" : ""}
+                  onChange={(e) => setForm({ ...form, nome: e.target.value })}
+                />
+                {errosCampos.nome && <span className="erro">{errosCampos.nome}</span>}
+              </label>
 
+              <div className="editar-linha">
                 <label>
-                  Categoria
-                  <select
-                    value={form.categoriaProduto}
-                    onChange={(e) => setForm({ ...form, categoriaProduto: e.target.value })}
-                  >
-                    <option value="SALGADO">Salgado</option>
-                    <option value="DOCE">Doce</option>
-                    <option value="BEBIDA">Bebida</option>
-                  </select>
-                  {errosCampos.categoriaProduto && (
-                    <span className="erro">{errosCampos.categoriaProduto}</span>
+                  Preço
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={form.valor}
+                    placeholder="0,00"
+                    onChange={(e) => setForm({ ...form, valor: e.target.value })}
+                  />
+                  {errosCampos.valor && <span className="erro">{errosCampos.valor}</span>}
+                </label>
+                <label>
+                  Estoque
+                  <input
+                    type="number"
+                    value={form.quantidade}
+                    placeholder="0"
+                    onChange={(e) => setForm({ ...form, quantidade: e.target.value })}
+                  />
+                  {errosCampos.quantidade && (
+                    <span className="erro">{errosCampos.quantidade}</span>
                   )}
                 </label>
+              </div>
 
-                <label>
-                  URL da imagem
-                  <input
-                    value={form.url}
-                    placeholder="https://..."
-                    onChange={(e) => {
-                      setForm({ ...form, url: e.target.value })
-                      setImagemErro(false)
-                    }}
-                  />
-                </label>
+              <label>
+                Categoria
+                <select
+                  value={form.categoriaProduto}
+                  onChange={(e) => setForm({ ...form, categoriaProduto: e.target.value })}
+                >
+                  <option value="SALGADO">Salgado</option>
+                  <option value="DOCE">Doce</option>
+                  <option value="BEBIDA">Bebida</option>
+                </select>
+                {errosCampos.categoriaProduto && (
+                  <span className="erro">{errosCampos.categoriaProduto}</span>
+                )}
+              </label>
 
-                <div className="editar-botoes">
-                  <button className="btn-cancelar" onClick={fecharPainel}>
-                    Cancelar
-                  </button>
-                  <button className="btn-salvar" onClick={salvar}>
-                    {modo === "novo" ? "Adicionar" : "Salvar"}
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
+              <label>
+                URL da imagem
+                <input
+                  value={form.url}
+                  placeholder="https://..."
+                  onChange={(e) => {
+                    setForm({ ...form, url: e.target.value })
+                    setImagemErro(false)
+                  }}
+                />
+              </label>
+
+              <div className="editar-botoes">
+                <button className="btn-cancelar" onClick={fecharPainel}>
+                  Cancelar
+                </button>
+                <button className="btn-salvar" onClick={salvar}>
+                  {modo === "novo" ? "Adicionar" : "Salvar"}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </section>
