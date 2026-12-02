@@ -183,7 +183,7 @@ export default function VisaoGeral() {
 
         <div className="geral-conteudo">
           <div className="geral-card geral-pedidos">
-            <h2>Pedidos em andamento</h2>
+            <h2>Pedidos</h2>
 
             <div className="pedidos-linha pedidos-cabecalho">
               <span>ID do pedido</span>
