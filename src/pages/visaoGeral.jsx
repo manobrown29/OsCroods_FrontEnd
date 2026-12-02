@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { MdKeyboardArrowDown } from "react-icons/md"
+import { toast } from "react-toastify"
 import SideBarra from "../components/sideBarra"
 import "../styles/visaoGeral.scss"
 
@@ -119,7 +120,9 @@ export default function VisaoGeral() {
         setPedidos(montarPedidos(listaPedidos, listaProdutos, listaUsuarios))
         setErro("")
       } catch {
-        if (ativo) setErro("Não foi possível carregar os dados do servidor")
+        if (!ativo) return
+        setErro("Não foi possível carregar os dados do servidor")
+        toast.error("Não foi possível carregar os dados do servidor", { toastId: "erro-dados" })
       } finally {
         if (ativo) setCarregando(false)
       }
@@ -158,8 +161,6 @@ export default function VisaoGeral() {
 
       <div className="geral-body">
         <h1 className="geral-titulo">Visão geral</h1>
-
-        {erro && <p className="erro">{erro}</p>}
 
         <div className="geral-resumo">
           <div className="geral-card-resumo">

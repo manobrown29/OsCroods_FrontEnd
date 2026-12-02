@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
+import { toast } from "react-toastify"
 import "../styles/login.scss"
 import logo from "../assets/logo.png"
 
@@ -8,13 +9,11 @@ const API_URL = "https://hotcroods.onrender.com"
 export default function Login() {
     const [email, setEmail] = useState("")
     const [senha, setSenha] = useState("")
-    const [erro, setErro] = useState("")
     const [errosCampos, setErrosCampos] = useState({})
     const navigate = useNavigate()
 
     async function handleSubmit(e) {
         e.preventDefault()
-        setErro("")
         setErrosCampos({})
 
         try {
@@ -28,14 +27,15 @@ export default function Login() {
 
             if (resposta.ok) {
                 localStorage.setItem("usuario", JSON.stringify(dados))
+                toast.success(dados.nome ? `Bem-vindo, ${dados.nome}!` : "Login realizado!")
                 navigate("/visaoGeral", { replace: true })
             } else if (resposta.status === 401) {
-                setErro(dados.erro)
+                toast.error(dados.erro || "E-mail ou senha inválidos")
             } else if (resposta.status === 400) {
                 setErrosCampos(dados)
             }
         } catch {
-            setErro("Não foi possível conectar ao servidor")
+            toast.error("Não foi possível conectar ao servidor")
         }
     }
 
@@ -76,7 +76,6 @@ export default function Login() {
                         {errosCampos.senha && <span className="erro">{errosCampos.senha}</span>}
                     </div>
 
-                    {erro && <p className="erro">{erro}</p>}
 
                     <button type="submit" className="login">
                         Login

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { MdEdit, MdDelete, MdClose } from "react-icons/md"
+import { toast } from "react-toastify"
 import SideBarra from "../components/sideBarra"
 import "../styles/cardapio.scss"
 
@@ -24,6 +25,44 @@ const formatarPreco = (v) =>
 const semEstoque = (p) => Number(p.quantidade) <= 0
 
 // monta o corpo no formato do ProdutoRequestDTO
+const confirmar = (mensagem) =>
+  new Promise((resolve) => {
+    toast(
+      ({ closeToast }) => (
+        <div className="toast-confirmar">
+          <p>{mensagem}</p>
+          <div className="toast-confirmar-botoes">
+            <button
+              onClick={() => {
+                resolve(false)
+                closeToast()
+              }}
+            >
+              Cancelar
+            </button>
+            <button
+              className="perigo"
+              onClick={() => {
+                resolve(true)
+                closeToast()
+              }}
+            >
+              Excluir
+            </button>
+          </div>
+        </div>
+      ),
+      {
+        autoClose: false,
+        closeOnClick: false,
+        draggable: false,
+        closeButton: false,
+        theme: "light",
+        onClose: () => resolve(false),
+      }
+    )
+  })
+
 const paraRequest = (p) => ({
   nome: p.nome,
   valor: Number(p.valor),
@@ -38,20 +77,18 @@ export default function Cardapio() {
   const [modo, setModo] = useState(null)
   const [form, setForm] = useState(produtoVazio)
   const [carregando, setCarregando] = useState(true)
-  const [erro, setErro] = useState("")
   const [errosCampos, setErrosCampos] = useState({})
   const [imagemErro, setImagemErro] = useState(false)
 
   // GET /produto: carrega a lista ao abrir a página
   async function carregarProdutos() {
     setCarregando(true)
-    setErro("")
     try {
       const resposta = await fetch(`${API_URL}/produto`)
       const dados = await resposta.json()
       setProdutos(dados)
     } catch {
-      setErro("Não foi possível carregar os produtos")
+      toast.error("Não foi possível carregar os produtos")
     } finally {
       setCarregando(false)
     }
@@ -95,34 +132,36 @@ export default function Cardapio() {
       if (resposta.ok) {
         const salvo = await resposta.json()
         setProdutos((lista) => lista.map((p) => (p.id === salvo.id ? salvo : p)))
+        toast.info(`${salvo.nome} ${salvo.disponivel ? "disponível" : "indisponível"}`)
       } else {
-        setErro("Não foi possível atualizar a disponibilidade")
+        toast.error("Não foi possível atualizar a disponibilidade")
       }
     } catch {
-      setErro("Não foi possível conectar ao servidor")
+      toast.error("Não foi possível conectar ao servidor")
     }
   }
 
   // DELETE /produto/{id}
   async function excluir(id) {
-    if (!confirm("Deseja excluir este produto?")) return
+    const nome = produtos.find((p) => p.id === id)?.nome ?? "este produto"
+    if (!(await confirmar(`Deseja excluir ${nome}?`))) return
     try {
       const resposta = await fetch(`${API_URL}/produto/${id}`, { method: "DELETE" })
       if (resposta.ok) {
         setProdutos((lista) => lista.filter((p) => p.id !== id))
         if (modo === "editar" && form.id === id) fecharPainel()
+        toast.success(`${nome} excluído`)
       } else {
-        setErro("Não foi possível excluir o produto")
+        toast.error("Não foi possível excluir o produto")
       }
     } catch {
-      setErro("Não foi possível conectar ao servidor")
+      toast.error("Não foi possível conectar ao servidor")
     }
   }
 
   // POST /produto (novo) ou PUT /produto/{id} (editar)
   async function salvar() {
     setErrosCampos({})
-    setErro("")
     const novo = modo === "novo"
     const url = novo ? `${API_URL}/produto` : `${API_URL}/produto/${form.id}`
 
@@ -139,13 +178,15 @@ export default function Cardapio() {
           novo ? [...lista, dados] : lista.map((p) => (p.id === dados.id ? dados : p))
         )
         fecharPainel()
+        toast.success(novo ? `${dados.nome} adicionado ao cardápio` : `${dados.nome} atualizado`)
       } else if (resposta.status === 400) {
         setErrosCampos(dados)
+        toast.warn("Confira os campos destacados")
       } else {
-        setErro(dados.erro || "Não foi possível salvar o produto")
+        toast.error(dados.erro || "Não foi possível salvar o produto")
       }
     } catch {
-      setErro("Não foi possível conectar ao servidor")
+      toast.error("Não foi possível conectar ao servidor")
     }
   }
 
@@ -165,8 +206,6 @@ export default function Cardapio() {
             + Novo produto
           </button>
         </div>
-
-        {erro && <p className="erro">{erro}</p>}
 
         <div className="cardapio-space">
           {/* TABELA */}

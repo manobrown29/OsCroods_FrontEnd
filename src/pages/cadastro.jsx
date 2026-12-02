@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
+import { toast } from "react-toastify"
 import "../styles/cadastro.scss"
 import logo from "../assets/logo.png"
 
@@ -8,7 +9,6 @@ const API_URL = "https://hotcroods.onrender.com"
 
 export default function Cadastro() {
     const [form, setForm] = useState({ nome: "", cpf: "", email: "", senha: "" })
-    const [erro, setErro] = useState("")
     const [errosCampos, setErrosCampos] = useState({})
     const navigate = useNavigate()
 
@@ -18,7 +18,6 @@ export default function Cadastro() {
 
     async function handleSubmit(e) {
         e.preventDefault()
-        setErro("")
         setErrosCampos({})
 
         try {
@@ -31,15 +30,15 @@ export default function Cadastro() {
             const dados = await resposta.json()
 
             if (resposta.ok) {
-                alert("Cadastro realizado! Faça seu login.")
+                toast.success("Cadastro realizado! Faça seu login.")
                 navigate("/")
             } else if (resposta.status === 400) {
                 setErrosCampos(dados)
             } else {
-                setErro(dados.erro || "Não foi possível realizar o cadastro")
+                toast.error(dados.erro || "Não foi possível realizar o cadastro")
             }
         } catch {
-            setErro("Não foi possível conectar ao servidor")
+            toast.error("Não foi possível conectar ao servidor")
         }
     }
 
@@ -79,7 +78,6 @@ export default function Cadastro() {
                             {errosCampos.senha && <span className="erro">{errosCampos.senha}</span>}
                     </div>
 
-                    {erro && <p className="erro">{erro}</p>}
 
                     <button type="submit" className="login">
                         Cadastrar-se
@@ -94,5 +92,3 @@ export default function Cadastro() {
         </div>
     )
 }
-
- 

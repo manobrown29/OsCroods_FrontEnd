@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
+import { toast } from "react-toastify"
 import "../styles/esquecerSenha.scss"
 import logo from "../assets/logo.png"
 
@@ -8,13 +9,11 @@ const API_URL = "https://hotcroods.onrender.com"
 export default function EsquecerSenha() {
     const [email, setEmail] = useState("")
     const [novaSenha, setNovaSenha] = useState("")
-    const [erro, setErro] = useState("")
     const [errosCampos, setErrosCampos] = useState({})
     const navigate = useNavigate()
 
     async function handleSubmit(e) {
         e.preventDefault()
-        setErro("")
         setErrosCampos({})
 
         try {
@@ -25,7 +24,7 @@ export default function EsquecerSenha() {
             })
 
             if (resposta.ok) {
-                alert("Senha alterada! Faça login com a nova senha.")
+                toast.success("Senha alterada! Faça login com a nova senha.")
                 navigate("/")
                 return
             }
@@ -35,10 +34,10 @@ export default function EsquecerSenha() {
             if (resposta.status === 400) {
                 setErrosCampos(dados)
             } else {
-                setErro(dados.erro || "Não foi possível alterar a senha")
+                toast.error(dados.erro || "Não foi possível alterar a senha")
             }
         } catch {
-            setErro("Não foi possível conectar ao servidor")
+            toast.error("Não foi possível conectar ao servidor")
         }
     }
 
@@ -66,7 +65,6 @@ export default function EsquecerSenha() {
                         {errosCampos.novaSenha && <span className="erro">{errosCampos.novaSenha}</span>}
                     </div>
 
-                    {erro && <p className="erro">{erro}</p>}
 
                     <button type="submit" className="login">
                         Alterar senha
@@ -81,4 +79,3 @@ export default function EsquecerSenha() {
         </div>
     )
 }
- 
