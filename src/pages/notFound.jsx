@@ -64,8 +64,6 @@ export default function NotFound() {
                     </button>
                 </div>
             </div>
-
-            <div className="nf-piso" aria-hidden="true" />
         </main>
     )
 }
