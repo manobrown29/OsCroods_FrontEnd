@@ -1,42 +1,242 @@
 @use "./Abstracts/variables.scss" as *;
 
-.notFound-container {
+$neon: #ff4b4e;
+$papel: #fffdf7;
+$tinta: #2b2b2b;
+
+.nf {
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    background:
+        radial-gradient(ellipse 60% 45% at 50% 22%, rgba($neon, 0.16), transparent 70%),
+        $blue;
+    color: $white;
+    overflow-x: hidden;
+}
+
+.nf-parede {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     text-align: center;
-    height: 100vh;
-    margin: 0 auto;
+    padding: 40px 24px 56px;
 }
 
-.notfound-title {
-    font-size: 48px;
-    margin-top: 30px;
-    color: $title-color;
+.nf-logo {
+    width: 116px;
+    height: auto;
+    clip-path: circle(40% at 48.7% 48.8%);
+    margin-bottom: 8px;
 }
 
-.notfound-text {
-    font-size: 24px;
-    color: $subtext-color;
-    margin-bottom: 30px;
+.nf-neon {
+    font-family: "Monoton", "Poppins", sans-serif;
+    font-weight: 400;
+    font-size: clamp(110px, 20vw, 210px);
+    line-height: 1;
+    letter-spacing: 0.04em;
+    color: #ffe3e3;
+    text-shadow:
+        0 0 4px #fff,
+        0 0 12px $neon,
+        0 0 28px $neon,
+        0 0 56px $red,
+        0 0 90px $red;
+    animation: nf-ligar 1.6s steps(1, end) 0.2s both;
 }
 
-.notfound-link {
+.nf-titulo {
+    margin-top: 18px;
+    font-size: clamp(22px, 3vw, 30px);
+    font-weight: 600;
+}
+
+.nf-texto {
+    margin-top: 6px;
+    max-width: 44ch;
     font-size: 16px;
-    color: $white;
-    background-color: $blue;
-    text-decoration: none;
-    padding: 10px 24px;
-    border-radius: 5px;
-    transition: all 0.3s;
+    color: rgba($white, 0.72);
+}
 
-    &:hover {
-        background-color: $hover;
+.nf-comanda {
+    position: relative;
+    width: min(340px, 100%);
+    margin-top: 36px;
+    padding: 22px 24px 26px;
+    background: $papel;
+    color: $tinta;
+    font-family: "Courier Prime", "Courier New", monospace;
+    font-size: 15px;
+    text-align: left;
+    transform: rotate(-2deg);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    * {
+        font-family: inherit;
+    }
+
+    -webkit-mask:
+        conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
+    mask:
+        conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
+}
+
+.nf-comanda-topo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 12px;
+    border-bottom: 2px dashed rgba($tinta, 0.35);
+
+    strong {
+        font-size: 18px;
+    }
+
+    span {
+        font-size: 14px;
+        color: rgba($tinta, 0.7);
     }
 }
 
-img {
-    height: auto;
-    width: 250px;
+.nf-comanda-linha {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 14px 0;
+    border-bottom: 2px dashed rgba($tinta, 0.35);
+    font-weight: 700;
+}
+
+.nf-pontilhado {
+    flex: 1;
+    border-bottom: 2px dotted rgba($tinta, 0.45);
+}
+
+.nf-crud {
+    list-style: none;
+    padding: 12px 0;
+    border-bottom: 2px dashed rgba($tinta, 0.35);
+
+    li {
+        display: flex;
+        justify-content: space-between;
+        padding: 3px 0;
+    }
+
+    li:last-child {
+        color: $red;
+        font-weight: 700;
+    }
+}
+
+.nf-comanda-rodape {
+    padding-top: 12px;
+    font-size: 13px;
+    text-align: center;
+    color: rgba($tinta, 0.75);
+}
+
+.nf-carimbo {
+    position: absolute;
+    top: 47%;
+    left: 48%;
+    padding: 2px 10px;
+    border: 3px solid $red;
+    border-radius: 6px;
+    color: $red;
+    font-family: "Poppins", sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.85;
+    transform: translate(-50%, -50%) rotate(-14deg);
+    mix-blend-mode: multiply;
+}
+
+.nf-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 40px;
+}
+
+.nf-botao {
+    padding: 13px 26px;
+    border-radius: 999px;
+    font-family: "Poppins", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+
+    &:focus-visible {
+        outline: 3px solid #ffe3e3;
+        outline-offset: 3px;
+    }
+}
+
+.nf-botao-principal {
+    background: $red;
+    border: 2px solid $red;
+    color: $white;
+
+    &:hover {
+        background: #c42f32;
+        border-color: #c42f32;
+    }
+}
+
+.nf-botao-secundario {
+    background: transparent;
+    border: 2px solid rgba($white, 0.6);
+    color: $white;
+
+    &:hover {
+        background: $white;
+        color: $blue;
+    }
+}
+
+.nf-piso {
+    height: 90px;
+    background-color: $white;
+    background-image: conic-gradient(#1b1f24 25%, transparent 0 50%, #1b1f24 0 75%, transparent 0);
+    background-size: 60px 60px;
+    border-top: 8px solid $red;
+    box-shadow: inset 0 18px 24px -12px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes nf-ligar {
+    0% { opacity: 0.15; }
+    8% { opacity: 1; }
+    14% { opacity: 0.25; }
+    22% { opacity: 1; }
+    30% { opacity: 0.4; }
+    34% { opacity: 1; }
+    100% { opacity: 1; }
+}
+
+@media (max-width: 480px) {
+    .nf-parede {
+        padding-top: 28px;
+    }
+
+    .nf-acoes {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .nf-botao {
+        text-align: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nf-neon {
+        animation: none;
+    }
 }
